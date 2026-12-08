@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sprites-drop-playtest
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: render-playtest
+    buildCommand: npm ci --include=dev && VITE_SPRITES_PROTECTED=1 VITE_SPRITES_RELEASE=0 npm exec -- vite build
+    startCommand: node scripts/serve-playtest.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: SPRITES_PREVIEW_PASSWORD_SHA256
+        sync: false
