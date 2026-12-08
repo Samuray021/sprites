@@ -1,6 +1,7 @@
 import './style.css';
 import { GameAudio } from '../audio/audio';
-import { byRoute, drop, dropRoutes, seasons, spiritAt, sprites, type Route } from '../content/catalog';
+import { byFamily, byVariant, families, seasons } from '../content/catalog';
+import { byPool, drop, dropPools, release, type DropPool } from '../modes/drop/config';
 import type { EventPayload } from '../core/contracts';
 import { DropController, type Burst } from '../modes/drop/controller';
 import { beginDrop, hasSeason, reduceEvent, type ActiveSession, type Settings } from '../progression/save';
@@ -15,7 +16,7 @@ const audio = new GameAudio();
 const names = ['Runners', 'Override', 'Treasure Hunters', 'Infinite'];
 const fmt = new Intl.NumberFormat('ru');
 let save: Awaited<ReturnType<SaveRepository['open']>>;
-let selected = dropRoutes[0];
+let selected: DropPool | undefined = byPool.get('runners-elements') ?? dropPools[0];
 let screen = 'play';
 let disposeGame: (() => void) | undefined;
 let writeError = '';
@@ -33,10 +34,15 @@ function on(selector: string, callback: () => void) {
 const escape = (text: string) => text.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]!);
-const mark = (tier: number) => '<span aria-hidden="true" class="orb" style="--orb:' + colorCss(tier) + '">' + tier + '</span>';
-const routeLabel = (route: Route) => route.chain.map((_, index) => spiritAt(route, index + 1).name).join(' → ');
-const routeOptions = () => dropRoutes.map(route =>
-  '<option value="' + route.id + '"' + (route.id === selected.id ? ' selected' : '') + '>' + escape(routeLabel(route)) + '</option>').join('');
+const mark = (id: string) => '<span aria-hidden="true" class="orb" style="--orb:' + colorCss(id) + '">' +
+  (byVariant.get(id)!.tier ?? '✦') + '</span>';
+const routeLabel = (route: DropPool) => route.families.map(id => byFamily.get(id)!.name).join(' + ');
+const routeOptions = () => dropPools.map(route =>
+  '<option value="' + route.id + '"' + (route.id === selected?.id ? ' selected' : '') + '>' + escape(routeLabel(route)) + '</option>').join('');
+const branches = (route: DropPool) => route.families.map(id => {
+  const family = byFamily.get(id)!;
+  return '<li>' + mark(family.variants[0].id) + '<span>' + escape(family.name) + ' · ' + family.variants.length + '</span></li>';
+}).join('');
 const seasonXp = () => save.seasonProgress.c7s3?.xp ?? 0;
 const targetXp = seasons[0].xpToComplete;
 const xpBar = () => '<progress aria-label="Опыт сезона" max="' + targetXp + '" value="' +
@@ -63,7 +69,8 @@ function persist() {
 }
 function frame(content: string, nav = true) {
   root.innerHTML = '<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> SPRITES</div>' +
-    '<span class="tag">Прототип DROP</span></header><div id="notice" role="status" class="notice" hidden></div>' + content +
+    ('<span class="tag">' + (release ? 'DROP v2' : 'DROP v2 · тестовая графика') + '</span></header>') +
+    (nav && save.migrationNotice ? '<p class="notice" role="status">' + escape(save.migrationNotice) + '</p>' : '') + '<div id="notice" role="status" class="notice" hidden></div>' + content +
     (nav ? '<nav aria-label="Разделы">' + [['play', 'Игра'], ['collection', 'Коллекция'], ['garden', 'Сад'], ['settings', 'Настройки']]
       .map(([id, label]) => button(label, 'data-screen="' + id + '"' + (id === screen ? ' aria-current="page"' : ''))).join('') + '</nav>' : '');
   saveStatus();
@@ -74,30 +81,32 @@ function frame(content: string, nav = true) {
 
 function home() {
   const session = save.activeSession;
+  const pool = selected;
   frame('<main class="home"><section class="hero"><div class="hero-copy"><p class="eyebrow">RUNNERS · C7 S3</p>' +
-    '<h1>DROP</h1><p class="lead">Соединяйте одинаковых духов<br> и открывайте новые формы.</p>' +
+    '<h1>DROP</h1><p class="lead">Соединяйте одинаковых духов<br> одной формы, чтобы открыть следующую.</p>' +
     '<div class="hero-progress"><span>Опыт сезона</span><strong>' + fmt.format(seasonXp()) + ' / ' + fmt.format(targetXp) + ' XP</strong>' +
     xpBar() + '</div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div>' +
     '<div class="orbit orbit-two"></div><span class="hero-orb">✦</span><span class="hero-star">✧</span></div></section>' +
     '<section class="panel setup"><div class="section-title"><h2>Маршрут</h2><span>Рекорд <b>' +
     fmt.format(save.seasonProgress.c7s3?.bestScore ?? 0) + '</b></span></div>' +
-    '<label class="sr" for="route">Маршрут DROP</label><select id="route"' + (session ? ' disabled' : '') + '>' + routeOptions() + '</select>' +
+    (save.legacy.dropBestScore ? '<p>Архивный рекорд DROP v1 · ' + fmt.format(save.legacy.dropBestScore) + '</p>' : '') +
+    (pool ? '<label class="sr" for="route">Маршрут DROP</label><select id="route"' + (session ? ' disabled' : '') + '>' + routeOptions() + '</select>' +
     '<ol id="chain" class="chain"></ol>' +
-    button(session ? 'Продолжить партию' : 'Начать DROP', 'id="start" class="primary"') +
+    button(session ? 'Продолжить партию' : 'Начать DROP', 'id="start" class="primary"') :
+      '<p>DROP будет доступен после приёмки всех форм хотя бы одной ветки.</p>') +
     '</section><section class="worlds" aria-label="Другие сезоны">' + seasons.slice(1).map((season, index) =>
       '<article><strong>' + season.mode.toUpperCase() + '</strong><span>' + names[index + 1] + '</span><small>' +
       (hasSeason(save, season.id) ? 'Сезон открыт · режим в плане' : 'Закрыт') + '</small></article>').join('') +
     '</section>' + (updateWaiting ? button('Загрузить новую версию', 'id="update"') : '') + '</main>');
-  const renderChain = () => {
-    element('#chain').innerHTML = selected.chain.map((_, index) => '<li>' + mark(index + 1) +
-      '<span>' + escape(spiritAt(selected, index + 1).name) + '</span></li>').join('');
-  };
-  element<HTMLSelectElement>('#route').onchange = event => {
-    selected = byRoute.get((event.currentTarget as HTMLSelectElement).value)!;
+  if (pool) {
+    const renderChain = () => { element('#chain').innerHTML = branches(selected ?? pool); };
+    element<HTMLSelectElement>('#route').onchange = event => {
+      selected = byPool.get((event.currentTarget as HTMLSelectElement).value);
+      renderChain();
+    };
     renderChain();
-  };
-  renderChain();
-  on('#start', () => void openGame(selected, session ?? undefined));
+    on('#start', () => void openGame(selected ?? pool, session ?? undefined));
+  }
   if (updateWaiting) on('#update', () => {
     if (!save.activeSession && updateRegistration?.waiting) {
       updating = true;
@@ -113,37 +122,38 @@ function collection() {
     seasons.map((item, index) => '<option value="' + item.id + '">' + names[index] + '</option>').join('') +
     '</select></label><label>Поиск<input id="search" type="search" placeholder="Имя духа"></label>' +
     '<label>Показать<select id="filter"><option value="all">Все</option><option value="open">Открытые</option>' +
-    '<option value="closed">Закрытые</option></select></label></div><p id="count"></p><div id="cards" class="cards"></div></main>');
+    '<option value="closed">Закрытые</option></select></label></div><p id="count"></p><div id="cards" class="catalog-groups"></div></main>');
   const refresh = () => {
     const season = element<HTMLSelectElement>('#season').value;
     const search = element<HTMLInputElement>('#search').value.toLowerCase().trim();
     const filter = element<HTMLSelectElement>('#filter').value;
-    const roster = sprites.filter(spirit => spirit.season === season);
-    const reference = roster.filter(spirit => spirit.referenceType === 'fortnite-reference');
-    const unlocked = reference.filter(spirit => save.spiritProgress[spirit.id]?.unlockedVariants.includes('base')).length;
-    const forms = reference.reduce((sum, spirit) => sum + spirit.variants.length, 0);
-    const earned = reference.reduce((sum, spirit) => sum + spirit.variants.filter(variant =>
-      save.spiritProgress[spirit.id]?.unlockedVariants.includes(variant)).length, 0);
-    element('#count').textContent = 'Семейства ' + unlocked + ' / ' + reference.length + ' · Формы ' + earned + ' / ' + forms;
-    const cards = roster.filter(spirit => {
-      const open = save.spiritProgress[spirit.id]?.unlockedVariants.includes('base') ?? false;
-      return spirit.name.toLowerCase().includes(search) && (filter === 'all' || open === (filter === 'open'));
+    const roster = families.filter(family => family.season === season);
+    const collected = new Set(save.collectedIds);
+    const counts = (id: string) => byFamily.get(id)!.variants.filter(form => collected.has(form.id)).length;
+    const unlocked = roster.filter(family => counts(family.familyId) > 0).length;
+    const forms = roster.reduce((sum, family) => sum + family.variants.length, 0);
+    const earned = roster.reduce((sum, family) => sum + counts(family.familyId), 0);
+    element('#count').textContent = 'Семейства ' + unlocked + ' / ' + roster.length + ' · Формы ' + earned + ' / ' + forms;
+    const cards = roster.filter(family => {
+      const open = counts(family.familyId) > 0;
+      return (family.name.toLowerCase().includes(search) ||
+        family.variants.some(form => form.catalogLabel.toLowerCase().includes(search))) &&
+        (filter === 'all' || open === (filter === 'open'));
     });
-    element('#cards').innerHTML = cards.map(spirit => {
-      const progress = save.spiritProgress[spirit.id];
-      const count = progress?.createdCount ?? 0;
-      const isOpen = progress?.unlockedVariants.includes('base');
-      const step = seasons.find(item => item.id === spirit.season)!.collectionStep;
-      return '<details class="panel card"><summary>' + mark(spirit.tier) + '<strong>' + escape(spirit.name) +
-        '</strong><small>' + (isOpen ? 'Открыт' : fmt.format(count) + ' / ' + spirit.unlockCreations) + '</small></summary>' +
-        '<p>' + (spirit.tier === 1 ? 'Использовано базовых' : 'Создано слиянием') + ' · ' + fmt.format(count) + '</p>' +
-        (spirit.referenceType === 'original-starter' ? '<p>Seed · тестовый дух</p>' : '') +
-        '<p>' + escape(spirit.customMotif) + '</p><p>' + escape(routeLabel(byRoute.get(spirit.route)!)) + '</p><ul>' +
-        spirit.variants.map((variant, index) => '<li>' + escape(variant) + ' · ' +
-          (progress?.unlockedVariants.includes(variant) ? 'открыта' :
-            variant === 'out-of-time' ? 'особая цель в плане' : String(spirit.unlockCreations + step * index)) + '</li>').join('') +
-        '</ul></details>';
-    }).join('') || '<p>Подходящих духов нет.</p>';
+    const section = (kind: string, label: string) => {
+      const group = cards.filter(family => family.kind === kind);
+      if (!group.length) return '';
+      return '<h2>' + label + '</h2><div class="cards">' + group.map(family => {
+        const sorted = [...family.variants].sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0));
+        return '<details class="panel card"><summary>' + mark(sorted[0].id) + '<strong>' + escape(family.name) +
+          '</strong><small>' + counts(family.familyId) + ' / ' + sorted.length + '</small></summary><ul>' +
+          sorted.map(form => '<li>' + mark(form.id) + ' ' + escape(form.catalogLabel) + ' · ' +
+            (collected.has(form.id) ? 'открыта' : 'закрыта') + '</li>').join('') + '</ul></details>';
+      }).join('') + '</div>';
+    };
+    element('#cards').innerHTML = section('family', 'Семейства') + section('special', 'Спецдухи') ||
+      '<p>Подходящих духов нет.</p>';
+
   };
   for (const selector of ['#season', '#search', '#filter']) element(selector).addEventListener('input', refresh);
   refresh();
@@ -156,6 +166,7 @@ function settingsPage() {
   frame('<main><h1>Настройки</h1><section class="panel settings"><h2>Звук и эффекты</h2><p>Звуковой пакет ещё не подключён.</p>' +
     slider('volume', 'Общая громкость') + slider('music', 'Музыка') + slider('effects', 'Эффекты') +
     '<label><input id="mute" type="checkbox"' + (settings.mute ? ' checked' : '') + '> Без звука</label>' +
+    '<label><input id="visual-effects" type="checkbox"' + (settings.visualEffects ? ' checked' : '') + '> Эффекты слияния</label>' +
     '<label><input id="motion" type="checkbox"' + (settings.reducedMotion ? ' checked' : '') + '> Меньше анимаций</label>' +
     '<label>Качество<select id="quality">' + ['low', 'normal', 'high'].map((value, i) =>
       '<option value="' + value + '"' + (settings.quality === value ? ' selected' : '') + '>' +
@@ -169,6 +180,7 @@ function settingsPage() {
     input.onchange = () => change(input.dataset.setting as 'volume' | 'music' | 'effects', Number(input.value));
   }
   element<HTMLInputElement>('#mute').onchange = event => change('mute', (event.currentTarget as HTMLInputElement).checked);
+  element<HTMLInputElement>('#visual-effects').onchange = event => change('visualEffects', (event.currentTarget as HTMLInputElement).checked);
   element<HTMLInputElement>('#motion').onchange = event => change('reducedMotion', (event.currentTarget as HTMLInputElement).checked);
   element<HTMLSelectElement>('#quality').onchange = event =>
     change('quality', (event.currentTarget as HTMLSelectElement).value as Settings['quality']);
@@ -217,14 +229,14 @@ function show(next = 'play') {
   screen = next;
   window.scrollTo(0, 0);
   if (next === 'play') {
-    if (save.activeSession) selected = byRoute.get(save.activeSession.routeId)!;
+    if (save.activeSession) selected = byPool.get(save.activeSession.routeId);
     home();
   } else if (next === 'collection') collection();
   else if (next === 'settings') settingsPage();
   else frame('<main><h1>Сад</h1><section class="panel"><p>Сад появится после игрового среза DROP.</p></section></main>');
 }
 
-async function openGame(route: Route, restored?: ActiveSession) {
+async function openGame(route: DropPool, restored?: ActiveSession) {
   if (busy || conflicted) return;
   busy = true;
   audio.unlock();
@@ -237,9 +249,8 @@ async function openGame(route: Route, restored?: ActiveSession) {
     '<aside class="game-side"><section class="panel hud"><div><span>Очки</span><strong id="score">0</strong></div>' +
     '<div><span>Рекорд</span><strong id="best">0</strong></div><div class="hud-xp"><span id="xp"></span><div id="xp-bar"></div></div></section>' +
     '<section class="panel queue"><div><span>Текущий</span><strong id="current"></strong></div><div><span>Следующий</span><strong id="next"></strong></div></section>' +
-    '<section class="panel trail"><h2>Эволюция</h2><ol class="chain">' + route.chain.map((_, index) =>
-      '<li>' + mark(index + 1) + '<span>' + escape(spiritAt(route, index + 1).name) + '</span></li>').join('') +
-    '</ol></section><p id="controls">Цельтесь и отпускайте на поле. Клавиши ← → и пробел.</p><p id="combo" aria-live="polite"></p></aside></div></main>', false);
+    '<section class="panel trail"><h2>Активные ветки</h2><ol class="chain">' + branches(route) +
+    '</ol><p id="upgrade"></p></section><p id="controls">Цельтесь и отпускайте на поле. Клавиши ← → и пробел.</p><p id="combo" aria-live="polite"></p></aside></div></main>', false);
   const scope = new AbortController();
   const options = { signal: scope.signal };
   const host = element('#board');
@@ -280,9 +291,14 @@ async function openGame(route: Route, restored?: ActiveSession) {
     element('#xp').textContent = fmt.format(seasonXp()) + ' / ' + fmt.format(targetXp) + ' XP';
     element('#xp-bar').innerHTML = xpBar();
     for (const key of ['current', 'next'] as const) {
-      const tier = game.view[key];
-      element('#' + key).innerHTML = mark(tier) + escape(spiritAt(route, tier).name);
+      const form = byVariant.get(game.view[key])!;
+      element('#' + key).innerHTML = mark(form.id) + escape(form.catalogLabel) + (form.tier === null ? ' · взрыв' : '');
     }
+    const current = byVariant.get(game.view.current)!;
+    element('#upgrade').textContent = current.nextId
+      ? 'После слияния · ' + byVariant.get(current.nextId)!.catalogLabel
+      : 'Burnt Peanut · взрыв при контакте';
+
     element('#combo').textContent = game.view.combo > 1 ? 'Комбо ×' + game.view.combo : '';
   }
 
@@ -290,7 +306,7 @@ async function openGame(route: Route, restored?: ActiveSession) {
     for (const event of events) reduceEvent(save, { ...event, sessionId: session.id,
       seq: session.lastEventSeq + 1, seasonId: session.seasonId, routeId: session.routeId });
     if (burst) {
-      renderer?.burst(burst, game.view.clock);
+      if (save.settings.visualEffects) renderer?.burst(burst, game.view.clock);
       audio.play(burst.to === null ? 'clear' : 'merge');
     }
     if (events.some(event => event.type === 'session_finished')) {
@@ -375,7 +391,7 @@ async function openGame(route: Route, restored?: ActiveSession) {
     const { DropScene } = await import('../render/drop-scene');
     if (scope.signal.aborted) return;
     const scene = new DropScene();
-    await scene.mount(host, save.settings);
+    await scene.mount(host, save.settings, route);
     if (scope.signal.aborted) {
       scene.dispose();
       return;
@@ -389,7 +405,7 @@ async function openGame(route: Route, restored?: ActiveSession) {
     else resume();
   } catch {
     if (scope.signal.aborted) return;
-    overlay.innerHTML = '<section class="dialog"><h2>Поле недоступно</h2><p>Не удалось запустить графику WebGL.</p>' +
+    overlay.innerHTML = '<section class="dialog"><h2>Поле недоступно</h2><p>Не удалось загрузить локальную графику или запустить WebGL.</p>' +
       button('В меню', 'id="graphics-back"') + '</section>';
     on('#graphics-back', () => show());
   } finally {
@@ -447,11 +463,12 @@ try {
   audio.configure(save.settings);
   writeError = repository.recovery;
   show();
+  if (repository.migrated) void persist();
 } catch {
   root.textContent = 'Не удалось открыть сохранение. Попробуйте перезагрузить страницу или проверить доступ к хранилищу браузера.';
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && import.meta.env.VITE_SPRITES_PROTECTED !== '1' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
   void navigator.serviceWorker.register('/sw.js').then(registration => {
     updateRegistration = registration;

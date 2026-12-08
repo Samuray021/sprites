@@ -1,42 +1,46 @@
-import { byRoute, bySpirit, drop, seasons, type Route } from '../content/catalog';
+import { byVariant, catalogVersion, seasons } from '../content/catalog';
+import { byPool, drop, inPool, reward, type DropPool } from '../modes/drop/config';
 import type { GameEvent } from '../core/contracts';
 import type { DropSnapshot } from '../modes/drop/controller';
 
 export type RecordEntry = { score: number; games: number; maxTier: number; elapsed: number; clears: number };
 export type SeasonProgress = { xp: number; bestScore: number; completed: boolean; routeRecords: Record<string, RecordEntry> };
 export type SpiritProgress = { createdCount: number; unlockedVariants: string[]; unlockedAt: string | null };
-export type Settings = { volume: number; music: number; effects: number; mute: boolean; reducedMotion: boolean; quality: 'low' | 'normal' | 'high' };
+export type Settings = { volume: number; music: number; effects: number; mute: boolean; visualEffects: boolean; reducedMotion: boolean; quality: 'low' | 'normal' | 'high' };
 export type ActiveSession = {
   id: string; mode: 'drop'; seasonId: string; routeId: string; seed: number;
   lastEventSeq: number; status: 'running' | 'paused'; board: DropSnapshot;
   stats: RecordEntry & { xp: number; created: number; unlocks: string[] };
 };
-export type SaveV1 = {
-  schemaVersion: 1; revision: number; createdAt: string; updatedAt: string; profileId: string;
-  settings: Settings; seasonProgress: Record<string, SeasonProgress>; spiritProgress: Record<string, SpiritProgress>;
+export type SaveV2 = {
+  schemaVersion: 2; catalogVersion: number; revision: number; createdAt: string; updatedAt: string; profileId: string;
+  settings: Settings; seasonProgress: Record<string, SeasonProgress>; collectedIds: string[];
+  legacy: { spiritProgress: Record<string, SpiritProgress>; dropBestScore: number; dropRouteRecords: Record<string, RecordEntry> };
+  migrationNotice: string | null;
   achievements: string[]; garden: { activePetId: string | null; petsById: Record<string, unknown>; decor: string[]; scene: string };
   activeSession: ActiveSession | null; completedSessions: string[];
 };
 
 export const emptyRecord = (): RecordEntry => ({ score: 0, games: 0, maxTier: 0, elapsed: 0, clears: 0 });
-export function newSave(): SaveV1 {
+export function newSave(): SaveV2 {
   const now = new Date().toISOString();
   return {
-    schemaVersion: 1, revision: 0, createdAt: now, updatedAt: now, profileId: crypto.randomUUID(),
-    settings: { volume: 0.7, music: 0.6, effects: 0.8, mute: false,
+    schemaVersion: 2, catalogVersion, revision: 0, createdAt: now, updatedAt: now, profileId: crypto.randomUUID(),
+    settings: { volume: 0.7, music: 0.6, effects: 0.8, mute: false, visualEffects: true,
       reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, quality: 'normal' },
-    seasonProgress: {}, spiritProgress: {}, achievements: [],
+    seasonProgress: {}, collectedIds: [], achievements: [],
+    legacy: { spiritProgress: {}, dropBestScore: 0, dropRouteRecords: {} }, migrationNotice: null,
     garden: { activePetId: null, petsById: {}, decor: [], scene: 'forest' },
     activeSession: null, completedSessions: [],
   };
 }
 
-export const hasSeason = (save: SaveV1, id: string) => {
+export const hasSeason = (save: SaveV2, id: string) => {
   const index = seasons.findIndex(season => season.id === id);
   return index === 0 || (index > 0 && !!save.seasonProgress[seasons[index - 1].id]?.completed);
 };
 
-export function beginDrop(save: SaveV1, route: Route, seed: number, board: DropSnapshot): ActiveSession {
+export function beginDrop(save: SaveV2, route: DropPool, seed: number, board: DropSnapshot): ActiveSession {
   if (save.activeSession || route.season !== seasons[0].id) throw new Error('Нельзя открыть новую партию');
   const session: ActiveSession = {
     id: crypto.randomUUID(), mode: 'drop', seasonId: route.season, routeId: route.id, seed,
@@ -46,36 +50,39 @@ export function beginDrop(save: SaveV1, route: Route, seed: number, board: DropS
   return session;
 }
 
-export function reduceEvent(save: SaveV1, event: GameEvent, now = new Date().toISOString()): boolean {
+export function reduceEvent(save: SaveV2, event: GameEvent): boolean {
   const session = save.activeSession;
   if (!session || event.sessionId !== session.id || event.seq !== session.lastEventSeq + 1 ||
       event.routeId !== session.routeId || event.seasonId !== session.seasonId) return false;
-  const route = byRoute.get(event.routeId);
+  const route = byPool.get(event.routeId);
   const season = seasons.find(item => item.id === event.seasonId);
   if (!route || !season) return false;
   const stats = session.stats;
   let xp = 0;
   let points = 0;
   let collected: string | undefined;
-  if (event.type === 'base_used') {
-    if (event.spiritId !== route.chain[0] || !event.objectId) return false;
-    collected = event.spiritId;
+  if (event.type === 'base_used' || event.type === 'special_used') {
+    const form = byVariant.get(event.spiritId);
+    if (!form || !inPool(route, form.id) || !event.objectId ||
+        (event.type === 'base_used' ? form.tier !== 1 : form.id !== route.specialId)) return false;
+    collected = form.id;
   }
   if (event.type === 'spirit_created' || event.type === 'max_cleared') {
-    if (!Number.isInteger(event.tier) || event.tier < 2 || route.chain[event.tier - 1] !== event.spiritId ||
-        !Number.isInteger(event.combo) || event.combo < 1 ||
+    const source = byVariant.get(event.sourceId);
+    const form = byVariant.get(event.spiritId);
+    if (!source || !form || source.tier === null || !inPool(route, source.id) || form.tier !== event.tier ||
         event.consumedIds.length !== season.mergeArity || new Set(event.consumedIds).size !== season.mergeArity) return false;
-    if (event.type === 'spirit_created') {
-      xp = drop.createXpFactor * event.tier ** 2;
-      collected = event.spiritId;
-      stats.created++;
-    } else {
-      if (event.tier !== route.chain.length) return false;
-      xp = drop.clearXpFactor * event.tier;
+    const final = event.type === 'max_cleared';
+    if (final) {
+      if (!drop.vanishFinalPair || source.nextId || form.id !== source.id) return false;
       stats.clears++;
+    } else {
+      if (event.origin !== 'merge' || source.nextId !== form.id) return false;
+      collected = form.id;
+      stats.created++;
     }
     stats.maxTier = Math.max(stats.maxTier, event.tier);
-    points = Math.round(xp * drop.scoreFactor * Math.min(drop.comboCap, 1 + drop.comboIncrement * (event.combo - 1)));
+    ({ xp, points } = reward(event.tier, final));
   }
   if (event.type === 'score_changed') {
     if (!Number.isSafeInteger(event.points) || event.points < 0) return false;
@@ -83,17 +90,9 @@ export function reduceEvent(save: SaveV1, event: GameEvent, now = new Date().toI
   }
   if (event.type === 'pet_interaction') return false;
   if (event.type === 'session_finished' && (!Number.isFinite(event.elapsed) || event.elapsed < 0)) return false;
-  if (collected) {
-    const spirit = bySpirit.get(collected)!;
-    const progress = save.spiritProgress[collected] ??= { createdCount: 0, unlockedAt: null, unlockedVariants: [] };
-    progress.createdCount++;
-    for (const [index, variant] of spirit.variants.entries()) {
-      if (variant === 'out-of-time' || progress.unlockedVariants.includes(variant) ||
-          progress.createdCount < spirit.unlockCreations + season.collectionStep * index) continue;
-      progress.unlockedVariants.push(variant);
-      if (variant === 'base') progress.unlockedAt ??= now;
-      stats.unlocks.push(variant === 'base' ? spirit.name : spirit.name + ' · ' + variant);
-    }
+  if (collected && !save.collectedIds.includes(collected)) {
+    save.collectedIds.push(collected);
+    stats.unlocks.push(byVariant.get(collected)!.catalogLabel);
   }
   session.lastEventSeq = event.seq;
   stats.score += points;

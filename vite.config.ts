@@ -1,19 +1,33 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'vite';
 
+const root = 'public/assets/spirits';
+const runtimeFiles = existsSync(root)
+  ? readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(file => file.isFile() && file.name.endsWith('.webp'))
+    .map(file => file.parentPath + '/' + file.name)
+  : [];
+
+let outputDir = 'dist';
+
 export default defineConfig({
+  define: { __SPRITES_RUNTIME_FILES__: JSON.stringify(runtimeFiles) },
   plugins: [{
     name: 'sprites-offline',
     apply: 'build',
+    configResolved(config) { outputDir = resolve(config.root, config.build.outDir); },
     async closeBundle() {
-      const files = (await readdir('dist', { recursive: true, withFileTypes: true }))
+      if (process.env.VITE_SPRITES_PROTECTED === '1') return;
+      const files = (await readdir(outputDir, { recursive: true, withFileTypes: true }))
         .filter(file => file.isFile() && file.name !== 'sw.js')
-        .map(file => file.parentPath.replace(/^dist/, '') + '/' + file.name).sort();
+        .map(file => '/' + relative(outputDir, join(file.parentPath, file.name)).replaceAll('\\', '/')).sort();
       const hash = createHash('sha256');
-      for (const file of files) hash.update(await readFile('dist' + file));
+      for (const file of files) hash.update(await readFile(join(outputDir, file)));
       const key = 'sprites-' + hash.digest('hex').slice(0, 12);
-      await writeFile('dist/sw.js', `
+      await writeFile(join(outputDir, 'sw.js'), `
 const cacheKey = ${JSON.stringify(key)};
 const shell = ${JSON.stringify(files)};
 self.addEventListener('message', event => { if (event.data === 'activate-sprites-update') self.skipWaiting(); });

@@ -1,46 +1,67 @@
+"""Validate the v2 catalog and the DROP pools against its stable IDs."""
 import json
-from pathlib import Path
 from collections import Counter
-root=Path(__file__).resolve().parents[1]
-cat=json.loads((root/'data/sprites.json').read_text(encoding='utf-8'))['sprites']
-lev=json.loads((root/'data/levels.json').read_text(encoding='utf-8'))
-ids={s['id']:s for s in cat}
-assert len(ids)==len(cat)==80
-ref=[s for s in cat if s['referenceType']=='fortnite-reference']
-assert Counter(s['season'] for s in ref)=={'c7s3':25,'c7s4':27,'c7ms':17,'c8s1':10}
-assert sum(len(s['variants']) for s in ref)==359
-assert len(lev['seasons'])==4 and len(lev['routes'])==15
-assert lev['schemaVersion']==1
-seasons={s['id']:s for s in lev['seasons']}
-assert len(seasons)==len(lev['seasons'])
-assert len({r['id'] for r in lev['routes']})==len(lev['routes'])
-assert len({tuple(r['chain']) for r in lev['routes']})==len(lev['routes'])
-assert {s['mode'] for s in seasons.values()}=={'drop','match','flow','evolution'}
-for season in seasons.values():
-    assert season['xpToComplete']>0 and season['baseUnlockCount']>0 and season['collectionStep']==100
-seen=[]
-for route in lev['routes']:
-    assert 5<=len(route['chain'])<=6
-    assert len(set(route['chain']))==len(route['chain'])
-    tiers=route['spawnTiers']
-    weights=route['spawnWeights']
-    assert len(tiers)==len(weights)>0 and sum(weights)==100
-    assert tiers==sorted(set(tiers)) and all(1<=t<=len(route['chain']) for t in tiers)
-    assert all(w>0 for w in weights)
-    season=seasons[route['season']]
-    expected_action='vanish-on-evolution' if season['mode']=='evolution' else 'vanish-on-merge'
-    assert route['lastTierAction']==expected_action
-    for t,sid in enumerate(route['chain'],1):
-        s=ids[sid];seen.append(sid)
-        assert s['season']==route['season'] and s['route']==route['id'] and s['tier']==t
-        assert s['unlockCreations']==season['baseUnlockCount']+season['collectionStep']*(t-1)
-        assert s['variants'][0]=='base' and len(set(s['variants']))==len(s['variants'])
-        assert s['vfxProfile'] and s['customMotif']
-assert Counter(seen)==Counter(ids.keys())
+from math import hypot
+from pathlib import Path
 
-drop=json.loads((root/'data/drop.json').read_text(encoding='utf-8'))
-assert len(drop['diameters'])==6 and drop['diameters']==sorted(set(drop['diameters']))
-assert all(0<diameter<0.5 for diameter in drop['diameters'])
-assert 0<drop['spawnY']<drop['dangerY']<drop['height']
-assert all(value>0 for name,value in drop.items() if name!='diameters')
-print('PASS: 79 reference families, 359 reference forms, 1 experimental Seed, 15 routes, 4 seasons, unique IDs, thresholds and full route coverage.')
+root = Path(__file__).resolve().parents[1]
+catalog = json.loads((root / 'data/SPRITE_CATALOG.v2.json').read_text(encoding='utf-8'))
+drop = json.loads((root / 'data/drop.json').read_text(encoding='utf-8'))
+families = {item['familyId']: item for item in catalog['families']}
+assert catalog['schemaVersion'] == 2 and len(families) == len(catalog['families']) == 79
+assert Counter(item['season'] for item in families.values()) == {
+    'c7s3': 25, 'c7s4': 27, 'c7ms': 17, 'c8s1': 10,
+}
+forms = Counter()
+ids = set()
+for family_id, family in families.items():
+    season, slug = family_id.split(':')
+    assert season == family['season']
+    variants = family['variants']
+    forms[season] += len(variants)
+    assert 'base' in {form['variant'] for form in variants}
+    if family['kind'] == 'special':
+        assert family['ability'] and len(variants) == 1
+        assert variants[0]['tier'] is None and variants[0]['nextId'] is None
+    else:
+        assert family['kind'] == 'family' and family['ability'] is None
+        ordered = sorted(variants, key=lambda form: form['tier'])
+        assert ordered[0]['variant'] == 'base'
+        for index, form in enumerate(ordered, 1):
+            assert form['tier'] == index
+            expected = ordered[index]['id'] if index < len(ordered) else None
+            assert form['nextId'] == expected, form['id']
+    for form in variants:
+        variant = form['variant']
+        assert form['id'] == f'{family_id}:{variant}' and form['id'] not in ids
+        ids.add(form['id'])
+        path = f'public/assets/spirits/{season}/{slug}/{variant}'
+        assert form['master'] == path + '.png'
+        assert form['runtime'] == path + '.webp'
+        assert form['sourceCard'] is None or form['sourceCard'].startswith('https://fortnite.gg/sprites/')
+        assert all(form.get(field) for field in ('assetStatus', 'releaseStatus', 'permissionStatus'))
+assert forms == {'c7s3': 117, 'c7s4': 162, 'c7ms': 59, 'c8s1': 21}
+assert sum(f['kind'] == 'special' and f['season'] == 'c7s3' for f in families.values()) == 5
+assert drop['specialId'] in ids and families[drop['specialId'].rsplit(':', 1)[0]]['ability'] == 'blast'
+assert 0 < drop['baseDiameter'] <= drop['maxDiameter'] < 0.5 and drop['tierScale'] > 1
+assert 0 < drop['spawnY'] < drop['dangerY'] < drop['height']
+assert 0 <= drop['specialChance'] <= 1 and drop['specialInterval'] > 0 and drop['spawnCopies'] > 0
+assert len({pool['id'] for pool in drop['pools']}) == len(drop['pools'])
+for pool in drop['pools']:
+    assert 0 < len(set(pool['families'])) == len(pool['families']) <= drop['maxActiveFamilies']
+    assert all(families[key]['season'] == 'c7s3' and families[key]['kind'] == 'family' for key in pool['families'])
+colliders = json.loads((root / 'data/drop-colliders.json').read_text(encoding='utf-8'))
+assert set(colliders) <= ids
+for collider in colliders.values():
+    assert len(collider['pivot']) == 2 and all(0 <= v <= 1 for v in collider['pivot'])
+    assert collider['radiusPx'] > 0
+    hull = collider['hull']
+    assert 3 <= len(hull) <= 48 and len({tuple(v) for v in hull}) == len(hull)
+    assert all(len(v) == 2 and hypot(*v) <= 1.01 for v in hull)
+    turns = []
+    for index, (ax, ay) in enumerate(hull):
+        bx, by = hull[(index + 1) % len(hull)]
+        cx, cy = hull[(index + 2) % len(hull)]
+        turns.append((bx-ax)*(cy-by) - (by-ay)*(cx-bx))
+    assert all(turn > 0 for turn in turns) or all(turn < 0 for turn in turns)
+print('PASS: 79 families, 359 forms, 20 ordinary Runners branches, 5 Runners specials, valid DROP pools.')

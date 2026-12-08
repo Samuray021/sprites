@@ -3,10 +3,12 @@ type Evolution = {
   tier: number;
   consumedIds: readonly string[];
   combo: number;
+  sourceId: string;
 };
 
 export type GameEvent = { sessionId: string; seq: number; seasonId: string; routeId: string } & (
   | { type: 'base_used'; spiritId: string; objectId: string }
+  | { type: 'special_used'; spiritId: string; objectId: string }
   | ({ type: 'spirit_created'; origin: 'merge' | 'evolution' | 'center' } & Evolution)
   | ({ type: 'max_cleared' } & Evolution)
   | { type: 'score_changed'; points: number }

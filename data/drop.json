@@ -1,9 +1,65 @@
 {
-  "width": 390, "height": 780, "dangerY": 145, "spawnY": 69,
-  "diameters": [0.10, 0.125, 0.16, 0.205, 0.26, 0.33],
-  "gravity": 1.15, "restitution": 0.12, "friction": 0.38, "wallThickness": 100,
-  "stepHz": 60, "dropCooldown": 350, "mergeImmunity": 120,
-  "fallGrace": 600, "overflowGrace": 2000, "comboWindow": 850,
-  "createXpFactor": 10, "clearXpFactor": 100, "scoreFactor": 2,
-  "comboIncrement": 0.15, "comboCap": 2
+  "width": 390,
+  "height": 780,
+  "dangerY": 145,
+  "spawnY": 69,
+  "gravity": 1.15,
+  "restitution": 0.12,
+  "friction": 0.38,
+  "wallThickness": 100,
+  "stepHz": 60,
+  "dropCooldown": 350,
+  "fallGrace": 600,
+  "overflowGrace": 2000,
+  "comboWindow": 850,
+  "createXpFactor": 10,
+  "clearXpFactor": 100,
+  "baseDiameter": 0.07,
+  "tierScale": 1.15,
+  "maxDiameter": 0.2,
+  "maxActiveFamilies": 3,
+  "specialChance": 0.04,
+  "specialWarmup": 8,
+  "specialInterval": 8,
+  "blastDiameterFactor": 2.2,
+  "vanishFinalPair": true,
+  "createScore": 10,
+  "finalScore": 20,
+  "spawnCopies": 2,
+  "assetProfiles": {
+    "c7s3:water": "water",
+    "c7s3:fire": "fire",
+    "c7s3:earth": "nature",
+    "c7s3:air": "wind",
+    "c7s3:zero-point": "cosmic"
+  },
+  "specialId": "c7s3:burnt-peanut:base",
+  "pools": [
+    {
+      "id": "runners-water",
+      "families": [
+        "c7s3:water"
+      ]
+    },
+    {
+      "id": "runners-elements",
+      "families": [
+        "c7s3:water",
+        "c7s3:fire"
+      ]
+    },
+    {
+      "id": "runners-earth-air",
+      "families": [
+        "c7s3:earth",
+        "c7s3:air"
+      ]
+    },
+    {
+      "id": "runners-zero-point",
+      "families": [
+        "c7s3:zero-point"
+      ]
+    }
+  ]
 }

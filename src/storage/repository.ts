@@ -1,4 +1,4 @@
-import { newSave, type SaveV1 } from '../progression/save';
+import { newSave, type SaveV2 } from '../progression/save';
 import { validateSave } from './validation';
 
 const request = <T>(task: IDBRequest<T>) => new Promise<T>((resolve, reject) => {
@@ -15,6 +15,7 @@ export class SaveRepository {
   private needsRecovery = false;
   private pending = Promise.resolve();
   recovery = '';
+  migrated = false;
 
   async open() {
     const opening = indexedDB.open('sprites', 1);
@@ -26,16 +27,19 @@ export class SaveRepository {
     if (current === undefined && previous === undefined) return newSave();
     this.revision = Number.isSafeInteger(current?.revision) ? current.revision : 0;
     try {
-      return validateSave(current);
+      const save = validateSave(current);
+      this.migrated = current.schemaVersion !== save.schemaVersion || current.activeSession !== save.activeSession;
+      return save;
     } catch {
       const backup = validateSave(previous);
       this.needsRecovery = true;
+      this.migrated = previous.schemaVersion !== backup.schemaVersion;
       this.recovery = 'Восстановлена предыдущая версия сохранения.';
       return backup;
     }
   }
 
-  save(state: SaveV1): Promise<void> {
+  save(state: SaveV2): Promise<void> {
     const snapshot = structuredClone(state);
     const task = this.pending.catch(() => {}).then(async () => {
       for (let attempt = 0; ; attempt++) {
@@ -52,7 +56,7 @@ export class SaveRepository {
     return task;
   }
 
-  private async commit(snapshot: SaveV1) {
+  private async commit(snapshot: SaveV2) {
     if (!this.db) throw new Error('Хранилище недоступно');
     const transaction = this.db.transaction('profile', 'readwrite');
     const store = transaction.objectStore('profile');
