@@ -1,0 +1,9 @@
+{
+  "width": 390, "height": 780, "dangerY": 145, "spawnY": 69,
+  "diameters": [0.10, 0.125, 0.16, 0.205, 0.26, 0.33],
+  "gravity": 1.15, "restitution": 0.12, "friction": 0.38, "wallThickness": 100,
+  "stepHz": 60, "dropCooldown": 350, "mergeImmunity": 120,
+  "fallGrace": 600, "overflowGrace": 2000, "comboWindow": 850,
+  "createXpFactor": 10, "clearXpFactor": 100, "scoreFactor": 2,
+  "comboIncrement": 0.15, "comboCap": 2
+}

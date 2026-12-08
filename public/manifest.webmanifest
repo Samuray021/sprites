@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "SPRITES",
+  "short_name": "SPRITES",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#111a24",
+  "background_color": "#111a24"
+}

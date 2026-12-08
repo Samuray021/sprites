@@ -1,0 +1,81 @@
+﻿asset_id,season,spirit,tier,profile,custom_motif,priority,status,rights_status,target_path
+c7s3:seed:base,c7s3,Seed,1,soft,мягкие световые кольца,P0,missing,original-design-required,public/assets/spirits/c7s3/seed/base.webp
+c7s3:water:base,c7s3,Water,2,water,"лопающаяся капля, радиальные брызги и пузырьки",P0,missing,review-required,public/assets/spirits/c7s3/water/base.webp
+c7s3:fire:base,c7s3,Fire,3,fire,"языки пламени, вспышка и искры",P0,missing,review-required,public/assets/spirits/c7s3/fire/base.webp
+c7s3:earth:base,c7s3,Earth,4,nature,"крошки грунта, росток и листья",P0,missing,review-required,public/assets/spirits/c7s3/earth/base.webp
+c7s3:air:base,c7s3,Air,5,wind,спираль ветра и облачка,P0,missing,review-required,public/assets/spirits/c7s3/air/base.webp
+c7s3:zero-point:base,c7s3,Zero Point,6,cosmic,"схлопывание светящейся сферы, космическое кольцо",P0,missing,review-required,public/assets/spirits/c7s3/zero-point/base.webp
+c7s3:duck:base,c7s3,Duck,1,comic,перья и резиновый отскок,P1,missing,review-required,public/assets/spirits/c7s3/duck/base.webp
+c7s3:fishy:base,c7s3,Fishy,2,water,"рыбий хвост из воды, пузырьки",P1,missing,review-required,public/assets/spirits/c7s3/fishy/base.webp
+c7s3:pollo:base,c7s3,Pollo,3,comic,белые перья и подпрыгивание,P1,missing,third-party-review-required,public/assets/spirits/c7s3/pollo/base.webp
+c7s3:peeky-peely:base,c7s3,Peeky Peely,4,nature,дуга банановой кожуры и жёлтые звёзды,P1,missing,review-required,public/assets/spirits/c7s3/peeky-peely/base.webp
+c7s3:lootin-llama:base,c7s3,Lootin' Llama,5,comic,конфетти и бумажные полоски,P1,missing,review-required,public/assets/spirits/c7s3/lootin-llama/base.webp
+c7s3:ghost:base,c7s3,Ghost,1,shadow,растворение в полупрозрачном тумане,P1,missing,review-required,public/assets/spirits/c7s3/ghost/base.webp
+c7s3:demon:base,c7s3,Demon,2,fire,красные угольки и тёмное кольцо,P1,missing,review-required,public/assets/spirits/c7s3/demon/base.webp
+c7s3:dream:base,c7s3,Dream,3,dream,сонные звёзды и облака,P1,missing,review-required,public/assets/spirits/c7s3/dream/base.webp
+c7s3:grim:base,c7s3,Grim,4,shadow,дым и серповидный световой след,P1,missing,review-required,public/assets/spirits/c7s3/grim/base.webp
+c7s3:ironmouse:base,c7s3,Ironmouse,5,shadow,розово-фиолетовые звёзды и сердечки,P1,missing,third-party-review-required,public/assets/spirits/c7s3/ironmouse/base.webp
+c7s3:aura:base,c7s3,Aura,1,electric,электрическое кольцо и дуги,P1,missing,review-required,public/assets/spirits/c7s3/aura/base.webp
+c7s3:striker:base,c7s3,Striker,2,wind,ударная дуга и скоростные линии,P1,missing,review-required,public/assets/spirits/c7s3/striker/base.webp
+c7s3:punk:base,c7s3,Punk,3,electric,неоновые искры и граффити-частицы,P1,missing,review-required,public/assets/spirits/c7s3/punk/base.webp
+c7s3:boss:base,c7s3,Boss,4,metal,ударная волна и тяжёлый золотой блеск,P1,missing,review-required,public/assets/spirits/c7s3/boss/base.webp
+c7s3:king:base,c7s3,King,5,gold,корона из света и золотые искры,P1,missing,review-required,public/assets/spirits/c7s3/king/base.webp
+c7s3:burnt-peanut:base,c7s3,Burnt Peanut,1,fire,крошки и тлеющие точки,P1,missing,third-party-review-required,public/assets/spirits/c7s3/burnt-peanut/base.webp
+c7s3:vini-jr:base,c7s3,Vini Jr.,2,wind,спортивный след и звёздочки,P1,missing,third-party-review-required,public/assets/spirits/c7s3/vini-jr/base.webp
+c7s3:seven:base,c7s3,Seven,3,tech,голографическая сетка и сканирующее кольцо,P1,missing,review-required,public/assets/spirits/c7s3/seven/base.webp
+c7s3:batman:base,c7s3,Batman,4,shadow,тёмные крыловидные силуэты и дым,P1,missing,third-party-review-required,public/assets/spirits/c7s3/batman/base.webp
+c7s3:john-wick:base,c7s3,John Wick,5,shadow,контрастная чёрно-белая волна,P1,missing,third-party-review-required,public/assets/spirits/c7s3/john-wick/base.webp
+c7s4:bush:base,c7s4,Bush,1,nature,листья и веточки,P2,missing,review-required,public/assets/spirits/c7s4/bush/base.webp
+c7s4:honey:base,c7s4,Honey,2,goo,медовые капли и соты,P2,missing,review-required,public/assets/spirits/c7s4/honey/base.webp
+c7s4:onigiri:base,c7s4,Onigiri,3,comic,рисовые зёрна и пар,P2,missing,review-required,public/assets/spirits/c7s4/onigiri/base.webp
+c7s4:pond:base,c7s4,Pond,4,water,круги на воде и прыжок,P2,missing,review-required,public/assets/spirits/c7s4/pond/base.webp
+c7s4:klombo:base,c7s4,Klombo,5,nature,круглая пыль и цветочки,P2,missing,review-required,public/assets/spirits/c7s4/klombo/base.webp
+c7s4:8-bit:base,c7s4,8-Bit,1,tech,пиксельный распад,P2,missing,review-required,public/assets/spirits/c7s4/8-bit/base.webp
+c7s4:mega-man:base,c7s4,Mega Man,2,tech,синие энергетические кольца,P2,missing,third-party-review-required,public/assets/spirits/c7s4/mega-man/base.webp
+c7s4:tails:base,c7s4,Tails,3,wind,двойная спираль,P2,missing,third-party-review-required,public/assets/spirits/c7s4/tails/base.webp
+c7s4:sonic:base,c7s4,Sonic,4,wind,синие скоростные полосы,P2,missing,third-party-review-required,public/assets/spirits/c7s4/sonic/base.webp
+c7s4:shadow:base,c7s4,Shadow,5,shadow,красно-чёрный след,P2,missing,third-party-review-required,public/assets/spirits/c7s4/shadow/base.webp
+c7s4:adventure:base,c7s4,Adventure,1,gold,карта и искры открытия,P2,missing,review-required,public/assets/spirits/c7s4/adventure/base.webp
+c7s4:jonesy:base,c7s4,Jonesy,2,soft,световой импульс и звезда,P2,missing,review-required,public/assets/spirits/c7s4/jonesy/base.webp
+c7s4:overshield:base,c7s4,Overshield,3,tech,разлетающийся щит,P2,missing,review-required,public/assets/spirits/c7s4/overshield/base.webp
+c7s4:killswitch:base,c7s4,Killswitch,4,tech,прицельные световые кольца без оружия,P2,missing,review-required,public/assets/spirits/c7s4/killswitch/base.webp
+c7s4:crown:base,c7s4,Crown,5,gold,сияние короны,P2,missing,review-required,public/assets/spirits/c7s4/crown/base.webp
+c7s4:birthday:base,c7s4,Birthday,1,comic,конфетти и свечи,P2,missing,review-required,public/assets/spirits/c7s4/birthday/base.webp
+c7s4:dumpster-dive:base,c7s4,Dumpster Dive,2,comic,бумажные частицы и облако пыли,P2,missing,review-required,public/assets/spirits/c7s4/dumpster-dive/base.webp
+c7s4:jackrabbit:base,c7s4,Jackrabbit,3,wind,пружинный двойной отскок,P2,missing,third-party-review-required,public/assets/spirits/c7s4/jackrabbit/base.webp
+c7s4:crash-bandicoot:base,c7s4,Crash Bandicoot,4,wind,оранжевый вихрь,P2,missing,third-party-review-required,public/assets/spirits/c7s4/crash-bandicoot/base.webp
+c7s4:morgana:base,c7s4,Morgana,5,dream,магические звёзды и тёмно-синий след,P2,missing,third-party-review-required,public/assets/spirits/c7s4/morgana/base.webp
+c7s4:blinky:base,c7s4,Blinky,6,tech,квадратные пиксели и призрачное мерцание,P2,missing,third-party-review-required,public/assets/spirits/c7s4/blinky/base.webp
+c7s4:storm-scout:base,c7s4,Storm Scout,1,electric,грозовые дуги,P2,missing,review-required,public/assets/spirits/c7s4/storm-scout/base.webp
+c7s4:x-ray:base,c7s4,X-Ray,2,tech,просвечивающая сетка,P2,missing,review-required,public/assets/spirits/c7s4/x-ray/base.webp
+c7s4:the-deer:base,c7s4,The Deer,3,nature,лесные частицы и ветви,P2,missing,review-required,public/assets/spirits/c7s4/the-deer/base.webp
+c7s4:vampire:base,c7s4,Vampire,4,shadow,фиолетовый туман и силуэты крыльев,P2,missing,review-required,public/assets/spirits/c7s4/vampire/base.webp
+c7s4:spooky-dash:base,c7s4,Spooky Dash,5,shadow,двойник из дыма,P2,missing,review-required,public/assets/spirits/c7s4/spooky-dash/base.webp
+c7s4:one-wish-willow:base,c7s4,One Wish Willow,6,dream,световые ленты и тёмные звёзды,P2,missing,review-required,public/assets/spirits/c7s4/one-wish-willow/base.webp
+c7ms:barry-o-fish:base,c7ms,Barry O'Fish,1,water,морские пузырьки и брызги,P2,missing,review-required,public/assets/spirits/c7ms/barry-o-fish/base.webp
+c7ms:kelper:base,c7ms,Kelper,2,nature,ленты водорослей,P2,missing,review-required,public/assets/spirits/c7ms/kelper/base.webp
+c7ms:squiplash:base,c7ms,Squiplash,3,water,чернильное облако,P2,missing,review-required,public/assets/spirits/c7ms/squiplash/base.webp
+c7ms:lil-squibbly:base,c7ms,Lil' Squibbly,4,goo,упругие щупальцевидные ленты,P2,missing,review-required,public/assets/spirits/c7ms/lil-squibbly/base.webp
+c7ms:transponder-snail:base,c7ms,Transponder Snail,5,tech,спиральные волны сигнала,P2,missing,third-party-review-required,public/assets/spirits/c7ms/transponder-snail/base.webp
+c7ms:plundarrgh:base,c7ms,Plundarrgh,6,gold,монеты и морская пена,P2,missing,review-required,public/assets/spirits/c7ms/plundarrgh/base.webp
+c7ms:halfpeel-d:base,c7ms,Halfpeel'd,1,nature,жёлтые лепестки,P2,missing,review-required,public/assets/spirits/c7ms/halfpeel-d/base.webp
+c7ms:re-pete:base,c7ms,Re-Pete,2,tech,двойное эхо силуэта,P2,missing,review-required,public/assets/spirits/c7ms/re-pete/base.webp
+c7ms:chester:base,c7ms,Chester,3,gold,свет сундука и монеты,P2,missing,review-required,public/assets/spirits/c7ms/chester/base.webp
+c7ms:exmarks:base,c7ms,Exmarks,4,gold,крест карты сокровищ и пыль,P2,missing,review-required,public/assets/spirits/c7ms/exmarks/base.webp
+c7ms:wayfinder:base,c7ms,Wayfinder,5,wind,компас и вращающийся свет,P2,missing,review-required,public/assets/spirits/c7ms/wayfinder/base.webp
+c7ms:sir-oscar-the-second:base,c7ms,Sir Oscar the Second,6,gold,королевский блеск и мягкий кошачий отскок,P2,missing,third-party-review-required,public/assets/spirits/c7ms/sir-oscar-the-second/base.webp
+c7ms:zee:base,c7ms,Zee,1,dream,сонные символы и облака,P2,missing,review-required,public/assets/spirits/c7ms/zee/base.webp
+c7ms:sweet-dreams:base,c7ms,Sweet Dreams,2,dream,подушка из облака и звёзды,P2,missing,review-required,public/assets/spirits/c7ms/sweet-dreams/base.webp
+c7ms:lil-flacko:base,c7ms,Lil' Flacko,3,comic,ритмические световые импульсы,P2,missing,third-party-review-required,public/assets/spirits/c7ms/lil-flacko/base.webp
+c7ms:mini-miku:base,c7ms,Mini Miku,4,electric,бирюзовые музыкальные ноты,P2,missing,third-party-review-required,public/assets/spirits/c7ms/mini-miku/base.webp
+c7ms:lil-uzi-vert-jr:base,c7ms,Lil' Uzi Vert Jr.,5,cosmic,фиолетовые звёзды и ритмическая волна,P2,missing,third-party-review-required,public/assets/spirits/c7ms/lil-uzi-vert-jr/base.webp
+c8s1:stitchup:base,c8s1,Stitchup,1,soft,светящиеся крестики и мягкая волна,P2,missing,review-required,public/assets/spirits/c8s1/stitchup/base.webp
+c8s1:fixem:base,c8s1,Fixem,2,tech,шестерёнки и ремонтные искры,P2,missing,review-required,public/assets/spirits/c8s1/fixem/base.webp
+c8s1:durrry:base,c8s1,Durrry,3,comic,крошки и съедобные конфетти,P2,missing,review-required,public/assets/spirits/c8s1/durrry/base.webp
+c8s1:maddival:base,c8s1,Maddival,4,metal,щит и металлическая вспышка,P2,missing,review-required,public/assets/spirits/c8s1/maddival/base.webp
+c8s1:fin:base,c8s1,Fin,5,cosmic,бесконечная орбита и разлом,P2,missing,review-required,public/assets/spirits/c8s1/fin/base.webp
+c8s1:specks:base,c8s1,Specks,1,tech,рассыпающиеся световые точки,P2,missing,review-required,public/assets/spirits/c8s1/specks/base.webp
+c8s1:burdie:base,c8s1,Burdie,2,wind,перья и вихрь,P2,missing,review-required,public/assets/spirits/c8s1/burdie/base.webp
+c8s1:cammo:base,c8s1,Cammo,3,nature,пятнистый распад и частицы листвы,P2,missing,review-required,public/assets/spirits/c8s1/cammo/base.webp
+c8s1:dirk:base,c8s1,Dirk,4,shadow,полупрозрачный след исчезновения,P2,missing,review-required,public/assets/spirits/c8s1/dirk/base.webp
+c8s1:nox:base,c8s1,Nox,5,cosmic,ночной туман и звёздный портал,P2,missing,review-required,public/assets/spirits/c8s1/nox/base.webp

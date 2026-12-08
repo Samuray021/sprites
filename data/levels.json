@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "seasons": [
+    {
+      "id": "c7s3",
+      "mode": "drop",
+      "xpToComplete": 10000,
+      "baseUnlockCount": 100,
+      "collectionStep": 100,
+      "mergeArity": 2,
+      "status": "first-xp-and-mode-approved"
+    },
+    {
+      "id": "c7s4",
+      "mode": "match",
+      "xpToComplete": 20000,
+      "baseUnlockCount": 300,
+      "collectionStep": 100,
+      "mergeArity": 3,
+      "status": "proposed"
+    },
+    {
+      "id": "c7ms",
+      "mode": "flow",
+      "xpToComplete": 35000,
+      "baseUnlockCount": 500,
+      "collectionStep": 100,
+      "mergeArity": 3,
+      "status": "proposed"
+    },
+    {
+      "id": "c8s1",
+      "mode": "evolution",
+      "xpToComplete": 50000,
+      "baseUnlockCount": 700,
+      "collectionStep": 100,
+      "mergeArity": 3,
+      "status": "proposed"
+    }
+  ],
+  "routes": [
+    {
+      "id": "c7s3-r1",
+      "season": "c7s3",
+      "chain": [
+        "c7s3:seed",
+        "c7s3:water",
+        "c7s3:fire",
+        "c7s3:earth",
+        "c7s3:air",
+        "c7s3:zero-point"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s3-r2",
+      "season": "c7s3",
+      "chain": [
+        "c7s3:duck",
+        "c7s3:fishy",
+        "c7s3:pollo",
+        "c7s3:peeky-peely",
+        "c7s3:lootin-llama"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s3-r3",
+      "season": "c7s3",
+      "chain": [
+        "c7s3:ghost",
+        "c7s3:demon",
+        "c7s3:dream",
+        "c7s3:grim",
+        "c7s3:ironmouse"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s3-r4",
+      "season": "c7s3",
+      "chain": [
+        "c7s3:aura",
+        "c7s3:striker",
+        "c7s3:punk",
+        "c7s3:boss",
+        "c7s3:king"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s3-r5",
+      "season": "c7s3",
+      "chain": [
+        "c7s3:burnt-peanut",
+        "c7s3:vini-jr",
+        "c7s3:seven",
+        "c7s3:batman",
+        "c7s3:john-wick"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s4-r1",
+      "season": "c7s4",
+      "chain": [
+        "c7s4:bush",
+        "c7s4:honey",
+        "c7s4:onigiri",
+        "c7s4:pond",
+        "c7s4:klombo"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s4-r2",
+      "season": "c7s4",
+      "chain": [
+        "c7s4:8-bit",
+        "c7s4:mega-man",
+        "c7s4:tails",
+        "c7s4:sonic",
+        "c7s4:shadow"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s4-r3",
+      "season": "c7s4",
+      "chain": [
+        "c7s4:adventure",
+        "c7s4:jonesy",
+        "c7s4:overshield",
+        "c7s4:killswitch",
+        "c7s4:crown"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s4-r4",
+      "season": "c7s4",
+      "chain": [
+        "c7s4:birthday",
+        "c7s4:dumpster-dive",
+        "c7s4:jackrabbit",
+        "c7s4:crash-bandicoot",
+        "c7s4:morgana",
+        "c7s4:blinky"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7s4-r5",
+      "season": "c7s4",
+      "chain": [
+        "c7s4:storm-scout",
+        "c7s4:x-ray",
+        "c7s4:the-deer",
+        "c7s4:vampire",
+        "c7s4:spooky-dash",
+        "c7s4:one-wish-willow"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7ms-r1",
+      "season": "c7ms",
+      "chain": [
+        "c7ms:barry-o-fish",
+        "c7ms:kelper",
+        "c7ms:squiplash",
+        "c7ms:lil-squibbly",
+        "c7ms:transponder-snail",
+        "c7ms:plundarrgh"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7ms-r2",
+      "season": "c7ms",
+      "chain": [
+        "c7ms:halfpeel-d",
+        "c7ms:re-pete",
+        "c7ms:chester",
+        "c7ms:exmarks",
+        "c7ms:wayfinder",
+        "c7ms:sir-oscar-the-second"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c7ms-r3",
+      "season": "c7ms",
+      "chain": [
+        "c7ms:zee",
+        "c7ms:sweet-dreams",
+        "c7ms:lil-flacko",
+        "c7ms:mini-miku",
+        "c7ms:lil-uzi-vert-jr"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-merge"
+    },
+    {
+      "id": "c8s1-r1",
+      "season": "c8s1",
+      "chain": [
+        "c8s1:stitchup",
+        "c8s1:fixem",
+        "c8s1:durrry",
+        "c8s1:maddival",
+        "c8s1:fin"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-evolution"
+    },
+    {
+      "id": "c8s1-r2",
+      "season": "c8s1",
+      "chain": [
+        "c8s1:specks",
+        "c8s1:burdie",
+        "c8s1:cammo",
+        "c8s1:dirk",
+        "c8s1:nox"
+      ],
+      "spawnTiers": [
+        1,
+        2,
+        3
+      ],
+      "spawnWeights": [
+        70,
+        25,
+        5
+      ],
+      "lastTierAction": "vanish-on-evolution"
+    }
+  ]
+}
